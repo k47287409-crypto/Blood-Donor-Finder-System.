@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Donor | Blood Finder PK</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #fcfcfc; }
+        .navbar-brand { color: #dc3545 !important; font-weight: 700; }
+        .filter-card { border: none; border-radius: 12px; box-shadow: 0 2px 15px rgba(0,0,0,0.05); background: white; }
+        .donor-card { border: none; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); background: white; }
+        .blood-box { min-width: 70px; text-align: center; border-right: 1px solid #eee; padding-right: 15px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">BLOOD FINDER PK</a>
+            <div class="ms-auto d-flex align-items-center">
+                <a href="#" class="me-4 text-decoration-none text-dark small fw-semibold">Home</a>
+                <a href="find-donor.html" class="me-4 text-decoration-none text-danger small fw-bold border-bottom border-danger border-2">Find Donor</a>
+                <a href="register.html" class="text-decoration-none text-dark small fw-semibold">Register</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container text-center py-5">
+        <h1 class="fw-bold">Find a <span class="text-danger">Lifesaver</span></h1>
+        <p class="text-muted small">Search for verified blood donors available in your area.</p>
+    </div>
+
+    <div class="container pb-5">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card filter-card p-4">
+                    <h6 class="fw-bold mb-4">Search Filters</h6>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">BLOOD GROUP</label>
+                        <select class="form-select" id="bloodGroup">
+                            <option value="Any">Any Group</option>
+                            <option value="O+">O+</option><option value="B+">B+</option><option value="A+">A+</option>
+                            <option value="A-">A-</option><option value="O-">O-</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted">CITY</label>
+                        <input type="text" class="form-control" id="citySearch" placeholder="e.g. Lahore, Karachi">
+                    </div>
+                    <button class="btn btn-danger w-100 fw-bold py-2" onclick="applyFilters()">APPLY FILTERS</button>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0">Search Results</h6>
+                    <span class="badge bg-danger rounded-pill px-3 py-2" id="donorCount">0 Donors Found</span>
+                </div>
+                <div id="resultsArea"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 10 Fixed Donors ka data
+        const donorsList = [
+            { name: "Ahmed Raza", group: "O+", city: "Lahore", area: "Model Town", status: "Verified Donor" },
+            { name: "Sana Malik", group: "B+", city: "Karachi", area: "Gulshan-e-Iqbal", status: "Available" },
+            { name: "Zubair Sheikh", group: "A-", city: "Islamabad", area: "Blue Area", status: "Busy" },
+            { name: "Fatima Ali", group: "AB+", city: "Lahore", area: "Johar Town", status: "Available" },
+            { name: "Usman Khan", group: "O-", city: "Peshawar", area: "Hayatabad", status: "Verified" },
+            { name: "Ayesha Bibi", group: "B-", city: "Faisalabad", area: "People's Colony", status: "Available" },
+            { name: "Hamza Javed", group: "A+", city: "Multan", area: "Gulgasht", status: "Available" },
+            { name: "Zainab Noor", group: "O+", city: "Rawalpindi", area: "Saddar", status: "Verified" },
+            { name: "Bilal Ahmed", group: "B+", city: "Quetta", area: "Cantt", status: "Busy" },
+            { name: "Hina Pervez", group: "AB-", city: "Sialkot", area: "Model Town", status: "Available" }
+        ];
+
+        function displayDonors(data) {
+            const area = document.getElementById('resultsArea');
+            const count = document.getElementById('donorCount');
+            
+            count.innerText = `${data.length} Donors Found`;
+            area.innerHTML = "";
+
+            if(data.length === 0) {
+                area.innerHTML = "<div class='text-center py-5 text-muted'>No donors found for this selection.</div>";
+                return;
+            }
+
+            data.forEach(donor => {
+                area.innerHTML += `
+                    <div class="card donor-card p-3 mb-3 border-0 shadow-sm">
+                        <div class="d-flex align-items-center">
+                            <div class="blood-box me-3">
+                                <h4 class="text-danger fw-bold mb-0">${donor.group}</h4>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0">${donor.name}</h6>
+                                <p class="text-muted small mb-0">${donor.area}, ${donor.city}</p>
+                                <span class="badge bg-success-subtle text-success small">${donor.status}</span>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function applyFilters() {
+            const group = document.getElementById('bloodGroup').value;
+            const city = document.getElementById('citySearch').value.toLowerCase().trim();
+
+            const filtered = donorsList.filter(d => {
+                const matchGroup = (group === "Any" || d.group === group);
+                const matchCity = d.city.toLowerCase().includes(city) || city === "";
+                return matchGroup && matchCity;
+            });
+            displayDonors(filtered);
+        }
+
+        // Page load par list dikhao
+        window.onload = () => displayDonors(donorsList);
+    </script>
+</body>
+</html>
